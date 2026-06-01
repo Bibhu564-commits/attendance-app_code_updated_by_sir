@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Attendance History')}"></head>
+<body class="app-body">
+
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Attendance History</h1>
+            <p class="page-subtitle" th:text="${user.fullName}">Student Name</p>
+        </div>
+        <div class="stat-pill">
+            <span>Overall: </span>
+            <strong th:text="${percentage} + '%'">0%</strong>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="filter-card">
+        <form th:action="@{/attendance/history}" method="get" class="filter-form">
+            <div class="form-group">
+                <label class="form-label">From</label>
+                <input type="date" name="from" class="form-input"
+                       th:value="${from != null ? #temporals.format(from, 'yyyy-MM-dd') : ''}"/>
+            </div>
+            <div class="form-group">
+                <label class="form-label">To</label>
+                <input type="date" name="to" class="form-input"
+                       th:value="${to != null ? #temporals.format(to, 'yyyy-MM-dd') : ''}"/>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn-primary">Filter</button>
+                <a th:href="@{/attendance/history}" class="btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                        <th>Marked By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(attendanceList)}">
+                        <td colspan="5" class="empty-row">No attendance records found.</td>
+                    </tr>
+                    <tr th:each="a : ${attendanceList}">
+                        <td th:text="${#temporals.format(a.date, 'dd MMM yyyy')}">-</td>
+                        <td th:text="${a.subject != null ? a.subject : '—'}">-</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${a.status.name() == 'PRESENT'} ? 'badge-green' :
+                                                  (${a.status.name() == 'ABSENT'} ? 'badge-red' :
+                                                  (${a.status.name() == 'LATE'} ? 'badge-yellow' : 'badge-blue'))"
+                                  th:text="${a.status}">-</span>
+                        </td>
+                        <td th:text="${a.remarks != null ? a.remarks : '—'}">-</td>
+                        <td th:text="${a.markedBy != null ? a.markedBy.fullName : 'System'}">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

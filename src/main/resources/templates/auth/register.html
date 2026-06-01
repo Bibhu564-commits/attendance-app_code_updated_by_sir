@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Register')}"></head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <div class="auth-art">
+        <div class="art-content">
+            <div class="brand-large">
+                <span class="brand-icon-lg">◈</span>
+                <h1 class="brand-title">CTTC</h1>
+            </div>
+            <p class="brand-tagline">Join thousands tracking smarter.</p>
+            <div class="art-shapes">
+                <div class="shape s1"></div>
+                <div class="shape s2"></div>
+                <div class="shape s3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-form-panel">
+        <div class="auth-form-wrapper">
+            <div class="auth-header">
+                <h2 class="auth-title">Create account</h2>
+                <p class="auth-subtitle">Get started in seconds</p>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-error">
+                <span class="alert-icon">⚠</span>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <form th:action="@{/auth/register}" th:object="${registerDTO}" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="fullName" class="form-label">Full Name</label>
+                    <input type="text" id="fullName" th:field="*{fullName}"
+                           class="form-input" th:classappend="${#fields.hasErrors('fullName')} ? 'input-error' : ''"
+                           placeholder="John Doe" required/>
+                    <span th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" th:field="*{email}"
+                           class="form-input" th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''"
+                           placeholder="you@example.com" required/>
+                    <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="role" class="form-label">Role</label>
+                    <select id="role" th:field="*{role}" class="form-input form-select">
+                        <option value="STUDENT">Student</option>
+                        <option value="TEACHER">Teacher</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" th:field="*{password}"
+                               class="form-input" th:classappend="${#fields.hasErrors('password')} ? 'input-error' : ''"
+                               placeholder="Min. 6 characters" required/>
+                        <button type="button" class="toggle-pw" onclick="togglePassword('password', this)">
+                            <span>Show</span>
+                        </button>
+                    </div>
+                    <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                               class="form-input" placeholder="Repeat password" required/>
+                        <button type="button" class="toggle-pw" onclick="togglePassword('confirmPassword', this)">
+                            <span>Show</span>
+                        </button>
+                    </div>
+                    <span th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" class="field-error"></span>
+                </div>
+
+                <button type="submit" class="btn-primary btn-full">
+                    Create Account <span class="btn-arrow">→</span>
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a th:href="@{/auth/login}" class="link-accent">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

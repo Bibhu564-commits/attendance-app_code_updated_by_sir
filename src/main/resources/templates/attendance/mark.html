@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Mark Attendance')}">
+
+</head>
+<body class="app-body">
+
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Mark Attendance</h1>
+            <p class="page-subtitle">Record attendance for all students</p>
+        </div>
+    </div>
+
+	<!-- Messages -->
+	<div th:if="${successMessage}" class="alert alert-success">
+	    <span th:text="${successMessage}"></span>
+	</div>
+
+	<div th:if="${errorMessage}" class="alert alert-danger">
+	    <span th:text="${errorMessage}"></span>
+	</div>
+
+	<div class="table-card">
+		
+    <div class="table-card">
+        <form th:action="@{/attendance/mark}" method="post">
+            <div class="form-row-inline">
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-input"
+                           th:value="${#temporals.format(date, 'yyyy-MM-dd')}" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subject (optional)</label>
+                    <input type="text" name="subject" class="form-input" placeholder="e.g. Mathematics"/>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Present</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(students)}">
+                            <td colspan="4" class="empty-row">No students registered yet.</td>
+                        </tr>
+                        <tr th:each="student, iter : ${students}">
+                            <td th:text="${iter.count}">1</td>
+                            <td th:text="${student.fullName}">Name</td>
+                            <td th:text="${student.email}">email</td>
+                            <td>
+                                <label class="toggle-label">
+                                    <input type="checkbox"
+                                           name="presentIds"
+                                           th:value="${student.id}"
+                                           class="toggle-check"
+                                           th:id="'chk-' + ${student.id}"/>
+                                    <span class="toggle-custom"></span>
+                                    Present
+                                </label>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/dashboard}" class="btn-secondary">Cancel</a>
+                <button type="submit" class="btn-primary">Save Attendance →</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

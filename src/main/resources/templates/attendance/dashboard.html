@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body class="app-body">
+
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">
+                Welcome back, <strong th:text="${user.fullName}">User</strong>!
+                <span class="role-badge" th:text="${user.role}">STUDENT</span>
+            </p>
+        </div>
+        <div class="header-actions">
+            <span class="today-date" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, d MMM yyyy')}"></span>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success mb-4">
+        <span class="alert-icon">✓</span>
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <!-- STUDENT DASHBOARD -->
+    <div th:if="${user.role.name() == 'STUDENT'}">
+        <div class="stats-grid">
+            <div class="stat-card stat-blue">
+                <div class="stat-icon">📅</div>
+                <div class="stat-body">
+                    <span class="stat-value" th:text="${totalDays}">0</span>
+                    <span class="stat-label">Total Days</span>
+                </div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-icon">✅</div>
+                <div class="stat-body">
+                    <span class="stat-value" th:text="${presentDays}">0</span>
+                    <span class="stat-label">Present</span>
+                </div>
+            </div>
+            <div class="stat-card stat-red">
+                <div class="stat-icon">❌</div>
+                <div class="stat-body">
+                    <span class="stat-value" th:text="${absentDays}">0</span>
+                    <span class="stat-label">Absent</span>
+                </div>
+            </div>
+            <div class="stat-card stat-purple">
+                <div class="stat-icon">📊</div>
+                <div class="stat-body">
+                    <span class="stat-value" th:text="${attendancePercentage} + '%'">0%</span>
+                    <span class="stat-label">Attendance %</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-card">
+            <div class="progress-header">
+                <span>Attendance Rate</span>
+                <span th:text="${attendancePercentage} + '%'" class="progress-pct">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill"
+                     th:style="'width:' + ${attendancePercentage} + '%'"
+                     th:classappend="${#strings.length(attendancePercentage) > 0 and #strings.equals(attendancePercentage,'100.0')} ? 'pf-green' : (${#strings.startsWith(attendancePercentage,'7') or #strings.startsWith(attendancePercentage,'8') or #strings.startsWith(attendancePercentage,'9')} ? 'pf-green' : 'pf-red')">
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent attendance table -->
+        <div class="table-card">
+            <div class="table-header">
+                <h3 class="table-title">Recent Attendance</h3>
+                <a th:href="@{/attendance/history}" class="link-accent">View all →</a>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(recentAttendance)}">
+                            <td colspan="4" class="empty-row">No attendance records yet.</td>
+                        </tr>
+                        <tr th:each="a : ${recentAttendance}">
+                            <td th:text="${#temporals.format(a.date, 'dd MMM yyyy')}">-</td>
+                            <td th:text="${a.subject != null ? a.subject : '—'}">-</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${a.status.name() == 'PRESENT'} ? 'badge-green' : (${a.status.name() == 'ABSENT'} ? 'badge-red' : 'badge-yellow')"
+                                      th:text="${a.status}">-</span>
+                            </td>
+                            <td th:text="${a.remarks != null ? a.remarks : '—'}">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER / ADMIN DASHBOARD -->
+    <div th:if="${user.role.name() != 'STUDENT'}">
+        <div class="stats-grid">
+            <div class="stat-card stat-blue">
+                <div class="stat-icon">👥</div>
+                <div class="stat-body">
+                    <span class="stat-value" th:text="${totalStudents}">0</span>
+                    <span class="stat-label">Total Students</span>
+                </div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-icon">✅</div>
+                <div class="stat-body">
+                    <span class="stat-value" th:text="${presentToday}">0</span>
+                    <span class="stat-label">Present Today</span>
+                </div>
+            </div>
+            <div class="stat-card stat-red">
+                <div class="stat-icon">❌</div>
+                <div class="stat-body">
+                    <span class="stat-value" th:text="${absentToday}">0</span>
+                    <span class="stat-label">Absent Today</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions-row">
+            <a th:href="@{/attendance/mark}" class="btn-primary">
+                ✏ Mark Today's Attendance
+            </a>
+        </div>
+
+        <div class="table-card">
+            <div class="table-header">
+                <h3 class="table-title">Today's Attendance</h3>
+                <span th:text="${#temporals.format(#temporals.createNow(), 'dd MMM yyyy')}" class="text-muted"></span>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                            <th>Marked At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(todayAttendance)}">
+                            <td colspan="4" class="empty-row">No attendance marked today.</td>
+                        </tr>
+                        <tr th:each="a : ${todayAttendance}">
+                            <td th:text="${a.user.fullName}">-</td>
+                            <td th:text="${a.subject != null ? a.subject : '—'}">-</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${a.status.name() == 'PRESENT'} ? 'badge-green' : 'badge-red'"
+                                      th:text="${a.status}">-</span>
+                            </td>
+                            <td th:text="${#temporals.format(a.markedAt, 'hh:mm a')}">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
